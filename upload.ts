@@ -1,9 +1,10 @@
 #!/usr/bin/env -S pnpm exec tsx
 import { readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { parse } from "csv-parse/sync";
 import { type Payment, postPayment } from "./paymentsClient";
 
-const DEFAULT_URL = process.env.SERVER_URL ?? "http://35.238.81.141:8080";
+const DEFAULT_URL = process.env.SERVER_URL ?? "http://localhost:8080";
 
 const REQUIRED_COLUMNS = [
   "storeId",
@@ -51,13 +52,15 @@ function printUsageAndExit(code: number): never {
     "Usage: pnpm start <file.csv> [--url <baseUrl>]\n" +
     "\n" +
     "CSV columns (header row required): storeId,coffeeType,price,currency,loyaltyCardId\n" +
-    "Optional column: idempotencyKey\n" +
     `Default server: ${DEFAULT_URL} (override with --url or SERVER_URL)`;
   (code === 0 ? console.log : console.error)(msg);
   process.exit(code);
 }
 
-export function rowToPayment(row: Record<string, string>, rowNumber: number): Payment {
+export function rowToPayment(
+  row: Record<string, string>,
+  rowNumber: number,
+): Payment {
   for (const col of REQUIRED_COLUMNS) {
     if (!row[col] || row[col]!.trim() === "") {
       throw new Error(`row ${rowNumber}: missing required column "${col}"`);
@@ -67,10 +70,10 @@ export function rowToPayment(row: Record<string, string>, rowNumber: number): Pa
   if (!Number.isFinite(price)) {
     throw new Error(`row ${rowNumber}: price "${row.price}" is not a number`);
   }
-  const idempotencyKey = row.idempotencyKey?.trim();
   return {
     storeId: row.storeId!.trim(),
-    ...(idempotencyKey ? { idempotencyKey } : {}),
+
+    idempotencyKey: randomUUID(),
     body: {
       coffeeType: row.coffeeType!.trim(),
       price,
@@ -94,7 +97,10 @@ async function uploadRow(
         line: `  ✓ row ${rowNumber}: ${res.status} ${payment.body.coffeeType} (${payment.storeId})`,
       };
     }
-    return { ok: false, line: `  ✗ row ${rowNumber}: ${res.status} ${res.detail}` };
+    return {
+      ok: false,
+      line: `  ✗ row ${rowNumber}: ${res.status} ${res.detail}`,
+    };
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     return { ok: false, line: `  ✗ ${reason}` };
@@ -133,7 +139,9 @@ async function main(): Promise<void> {
   for (const outcome of outcomes) console.log(outcome.line);
 
   const failed = outcomes.filter((o) => !o.ok).length;
-  console.log(`\nDone: ✓ ${outcomes.length - failed} uploaded, ✗ ${failed} failed.`);
+  console.log(
+    `\nDone: ✓ ${outcomes.length - failed} uploaded, ✗ ${failed} failed.`,
+  );
   if (failed > 0) process.exit(1);
 }
 

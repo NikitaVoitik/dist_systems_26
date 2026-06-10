@@ -1,8 +1,10 @@
-// Transport layer: performs the fetch and returns the raw Response, retrying
-// transient failures (network errors, 429, 5xx) with exponential backoff.
+// Transport layer: performs the fetch (with a per-request timeout) and returns
+// the raw Response, retrying transient failures (network errors, timeouts, 429,
+// 5xx) with exponential backoff.
 
 const MAX_RETRIES = 5;
 const BASE_DELAY_MS = 500;
+const REQUEST_TIMEOUT_MS = 10_000;
 
 export interface HttpRequest {
   method: string;
@@ -29,14 +31,24 @@ export async function sendRequest(req: HttpRequest): Promise<Response> {
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     let reason: string;
     try {
-      const res = await fetch(req.url, { method: req.method, headers, body });
+      const res = await fetch(req.url, {
+        method: req.method,
+        headers,
+        body,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
       if (!isRetryableStatus(res.status) || attempt === MAX_RETRIES) {
         return res;
       }
       reason = `HTTP ${res.status}`;
     } catch (err) {
       if (attempt === MAX_RETRIES) throw err;
-      reason = err instanceof Error ? err.message : String(err);
+      reason =
+        err instanceof Error
+          ? err.name === "TimeoutError"
+            ? `timeout after ${REQUEST_TIMEOUT_MS}ms`
+            : err.message
+          : String(err);
     }
 
     const delay = BASE_DELAY_MS * 2 ** attempt;

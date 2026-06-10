@@ -4,7 +4,7 @@ import { sendRequest } from "./httpService";
 
 export interface Payment {
   storeId: string;
-  idempotencyKey?: string;
+  idempotencyKey: string;
   body: {
     coffeeType: string;
     price: number;
@@ -23,8 +23,10 @@ export async function postPayment(
   baseUrl: string,
   payment: Payment,
 ): Promise<PaymentResult> {
-  const headers: Record<string, string> = { "Store-Id": payment.storeId };
-  if (payment.idempotencyKey) headers["Idempotency-Key"] = payment.idempotencyKey;
+  const headers: Record<string, string> = {
+    "Store-Id": payment.storeId,
+    "Idempotency-Key": payment.idempotencyKey,
+  };
 
   const res = await sendRequest({
     method: "POST",
