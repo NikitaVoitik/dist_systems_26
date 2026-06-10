@@ -5,15 +5,16 @@ to the harbour-cloud payments API (`POST /api/v1/payments`). One row = one payme
 
 ## Where the code lives
 
-- **[`paymentsClient.ts`](./paymentsClient.ts)** — the interesting part: how a
-  payment becomes a request (headers + JSON body) and how the response is read.
-- **[`httpService.ts`](./httpService.ts)** — the transport layer: does the
-  `fetch` (with a 10s per-request timeout) and returns the raw `Response`. Knows
-  nothing about payments. Retries transient failures (network errors, timeouts,
-  `429`, `5xx`) with exponential backoff, up to 5 times; a `4xx` is returned
-  immediately (no point retrying it).
-- **[`upload.ts`](./upload.ts)** — CLI plumbing: argument parsing, reading the
-  CSV, and printing the summary.
+- **[`src/paymentsClient.ts`](./src/paymentsClient.ts)** — the interesting part:
+  how a payment becomes a request (headers + JSON body) and how the response is
+  read.
+- **[`src/httpService.ts`](./src/httpService.ts)** — the transport layer: does
+  the `fetch` (with a 10s per-request timeout) and returns the raw `Response`.
+  Knows nothing about payments. Retries transient failures (network errors,
+  timeouts, `429`, `5xx`) with exponential backoff, up to 5 times; a `4xx` is
+  returned immediately (no point retrying it).
+- **[`src/upload.ts`](./src/upload.ts)** — CLI plumbing: argument parsing,
+  reading the CSV, and printing the summary.
 
 ## Install
 

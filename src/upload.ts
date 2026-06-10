@@ -72,7 +72,6 @@ export function rowToPayment(
   }
   return {
     storeId: row.storeId!.trim(),
-
     idempotencyKey: randomUUID(),
     body: {
       coffeeType: row.coffeeType!.trim(),
