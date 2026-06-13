@@ -18,12 +18,6 @@ Then point the HW1 client at the balancer:
 (cd ../csv-uploader && pnpm start sample.csv --url http://localhost:8080)
 ```
 
-Or boot everything (3 app instances + the LB) with one script:
-
-```bash
-./run-demo.sh        # needs ../harbour-cloud-26 built (./gradlew bootJar)
-```
-
 `GET /__lb/status` shows live backend health.
 
 ## Config (env)
