@@ -1,0 +1,7 @@
+{
+  "payments": [
+    { "storeId": "store-1", "body": { "coffeeType": "latte",    "price": 4.5, "currency": "EUR", "loyaltyCardId": "L-001" } },
+    { "storeId": "store-1", "body": { "coffeeType": "espresso",  "price": 3.0, "currency": "EUR", "loyaltyCardId": "L-002" } },
+    { "storeId": "store-2", "body": { "coffeeType": "flat white","price": 4.0, "currency": "EUR", "loyaltyCardId": "L-003" } }
+  ]
+}

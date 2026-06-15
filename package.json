@@ -1,0 +1,23 @@
+{
+  "name": "async-payments",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Async payments service: stores a bulk request in a sharded Postgres, returns an id, and processes each payment against the remote Central System in the background.",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down -v"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
